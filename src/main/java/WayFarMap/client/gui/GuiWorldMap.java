@@ -2628,10 +2628,16 @@ public class GuiWorldMap extends ScaledScreen {
 
     // ---------------------------------------------------------------- dimension picker
 
-    /** "[id] Name ▼" on the left of the header; it opens the list of saved dimensions. */
+    private static final String[] CHEVRON_DOWN = { "#...#", ".#.#.", "..#.." };
+    private static final String[] CHEVRON_UP = { "..#..", ".#.#.", "#...#" };
+    private static final String[] CHEVRON_RIGHT = { "#..", ".#.", "..#", ".#.", "#.." };
+
+    /** The dimension name and its disclosure arrow share one clickable area. */
     private void drawTitle(int mouseX, int mouseY, int dimensionId, boolean otherDimension) {
-        String title = "[" + dimensionId + "] " + MapManager.INSTANCE.getViewedDimensionName() + " \u25BE";
-        int titleWidth = fontRendererObj.getStringWidth(title);
+        String title = "[" + dimensionId + "] " + MapManager.INSTANCE.getViewedDimensionName();
+        String[] arrow = dimensionList == null ? CHEVRON_DOWN : CHEVRON_UP;
+        int arrowWidth = Icons.width(arrow);
+        int titleWidth = fontRendererObj.getStringWidth(title) + 4 + arrowWidth;
         boolean classic = classic();
         // Modern: on the left; classic: in the middle, between the buttons on the left and those on the right.
         int x0 = classic ? width / 2 - titleWidth / 2 : 10;
@@ -2639,8 +2645,8 @@ public class GuiWorldMap extends ScaledScreen {
             : x0 + titleWidth >= headerCenterStart - 8;
         if (noRoom) {
             // No room for the name: the id alone still opens the list.
-            title = "[" + dimensionId + "] \u25BE";
-            titleWidth = fontRendererObj.getStringWidth(title);
+            title = "[" + dimensionId + "]";
+            titleWidth = fontRendererObj.getStringWidth(title) + 4 + arrowWidth;
             if (classic) {
                 x0 = width / 2 - titleWidth / 2;
             }
@@ -2654,6 +2660,7 @@ public class GuiWorldMap extends ScaledScreen {
         // Accent while looking at another dimension than the player's.
         int color = otherDimension ? Theme.ACCENT : hovered ? Theme.TEXT : Theme.TEXT_MUTED;
         Theme.text(fontRendererObj, title, titleX0, 8, color);
+        Icons.draw(arrow, titleX1 - arrowWidth, 10, color);
     }
 
     private void openDimensionList() {
@@ -3255,9 +3262,7 @@ public class GuiWorldMap extends ScaledScreen {
     /** Small arrow pointing right, centered on the height, its tip at the point. */
     private static void drawArrow(int x, int cy, boolean lit) {
         int color = lit ? Theme.ACCENT : Theme.TEXT_MUTED;
-        for (int i = 0; i < 4; i++) {
-            Theme.fill(x - 3 + i, cy - 3 + i, x - 2 + i, cy + 4 - i, color);
-        }
+        Icons.draw(CHEVRON_RIGHT, x - 2, cy - 2, color);
     }
 
     /**
@@ -4116,9 +4121,10 @@ public class GuiWorldMap extends ScaledScreen {
             } else if (i == LOAD_STOP) {
                 // A stop square, red while there is something to stop.
                 Theme.fill(sx + 6, y0 + 4, sx + 12, y0 + 10, disabled ? Theme.TEXT_DISABLED : Theme.DANGER);
-            } else {
-                // A mark in the color of what it does: gray like the saved chunks, red for deleting.
-                Theme.fill(sx + 6, y0 + 4, sx + 12, y0 + 10, i == LOAD_ALL ? ChunkLoadView.LEGEND_SAVED : Theme.DANGER);
+            } else if (i == LOAD_ALL) {
+                Icons.draw(Icons.SMALL_QUEUE, sx + 5, y0 + 3, ChunkLoadView.LEGEND_SAVED);
+            } else if (i == LOAD_WIPE) {
+                Icons.draw(Icons.SMALL_TRASH, sx + 5, y0 + 3, Theme.DANGER);
             }
             int color = disabled ? Theme.TEXT_DISABLED
                 : i == LOAD_WIPE ? (over ? Theme.DANGER : Theme.blend(Theme.DANGER, Theme.TEXT_MUTED, 0.35))
@@ -4166,10 +4172,7 @@ public class GuiWorldMap extends ScaledScreen {
         Theme.outline(toggle[0], toggle[1], toggle[2], toggle[3], overToggle ? Theme.ACCENT : Theme.BORDER);
         int arrowColor = overToggle ? Theme.TEXT : Theme.TEXT_MUTED;
         int ax = (toggle[0] + toggle[2]) / 2, ay = (toggle[1] + toggle[3]) / 2 - 1;
-        for (int row = 0; row < 3; row++) {
-            int ry = Config.chunkloadHints ? ay + 2 - row : ay + row;
-            Theme.fill(ax - 2 + row, ry, ax + 3 - row, ry + 1, arrowColor);
-        }
+        Icons.draw(Config.chunkloadHints ? CHEVRON_UP : CHEVRON_DOWN, ax - 2, ay, arrowColor);
 
         if (hovered >= 0) {
             String[] descriptions = {
