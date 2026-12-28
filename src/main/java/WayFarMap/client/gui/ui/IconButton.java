@@ -13,6 +13,8 @@ public class IconButton extends FlatButton {
     public int badge;
     /** Drawn dimmed, for a feature that is off. */
     public boolean dim;
+    /** Use the world map's illustrated controls on this screen. */
+    public boolean mapIcon;
 
     public IconButton(int id, int x, int y, String[] icon, String tooltip) {
         super(id, x, y, 20, 16, "");
@@ -38,7 +40,12 @@ public class IconButton extends FlatButton {
         } else {
             color = !enabled || dim && !hovered ? Theme.TEXT_MUTED : Theme.TEXT;
         }
-        Icons.draw(icon, xPosition + (width - Icons.width(icon)) / 2, yPosition + (height - icon.length) / 2, color);
+        int x = xPosition + (width - Icons.width(icon)) / 2, y = yPosition + (height - icon.length) / 2;
+        if (mapIcon) {
+            MapIcons.draw(icon, x, y, color, !enabled ? 0.35f : dim && !hovered ? 0.55f : 1f);
+        } else {
+            Icons.draw(icon, x, y, color);
+        }
         if (badge != 0) {
             int bx = xPosition + width - 5, by = yPosition + height - 5;
             Theme.fill(bx - 1, by - 1, bx + 3, by + 3, Theme.PANEL);

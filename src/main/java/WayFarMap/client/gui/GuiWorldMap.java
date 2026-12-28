@@ -44,6 +44,7 @@ import WayFarMap.client.gui.ui.FlatButton;
 import WayFarMap.client.gui.ui.FlatTextField;
 import WayFarMap.client.gui.ui.IconButton;
 import WayFarMap.client.gui.ui.Icons;
+import WayFarMap.client.gui.ui.MapIcons;
 import WayFarMap.client.gui.ui.ScaledScreen;
 import WayFarMap.client.gui.ui.Smooth;
 import WayFarMap.client.gui.ui.Theme;
@@ -331,6 +332,11 @@ public class GuiWorldMap extends ScaledScreen {
         }
 
         addViewButtons();
+        for (Object button : buttonList) {
+            if (button instanceof IconButton) {
+                ((IconButton) button).mapIcon = true;
+            }
+        }
     }
 
     /**
@@ -2369,7 +2375,7 @@ public class GuiWorldMap extends ScaledScreen {
                 x += 7;
             }
             if (part.icon != null) {
-                Icons.draw(part.icon, x, height - FOOTER_HEIGHT / 2 - part.icon.length / 2, Theme.TEXT_MUTED);
+                MapIcons.draw(part.icon, x, height - FOOTER_HEIGHT / 2 - part.icon.length / 2, Theme.TEXT_MUTED, 1f);
                 x += Icons.width(part.icon) + 4;
             }
             String text = Theme.ellipsize(fontRendererObj, part.text, Math.max(0, right - x));
@@ -3326,7 +3332,7 @@ public class GuiWorldMap extends ScaledScreen {
             } else if (entry.icon != null) {
                 int color = hovered ? Theme.ACCENT : Theme.TEXT_MUTED;
                 int iconY = y + (MENU_ROW - entry.icon.length) / 2;
-                Icons.draw(entry.icon, x0 + 10 - Icons.width(entry.icon) / 2, iconY, color);
+                MapIcons.draw(entry.icon, x0 + 10 - Icons.width(entry.icon) / 2, iconY, color, hovered ? 1f : 0.85f);
                 textX = x0 + 19;
             }
             int room = x1 - textX - 4 - (entry.edit != null ? EDIT_WIDTH : 0);
@@ -3340,11 +3346,12 @@ public class GuiWorldMap extends ScaledScreen {
                     Theme.fill(x1 - EDIT_WIDTH - 2, y + 1, x1 - 2, y + MENU_ROW - 1, Theme.CONTROL_HOVER);
                 }
                 String[] pencil = Icons.SMALL_PENCIL;
-                Icons.draw(
+                MapIcons.draw(
                     pencil,
                     x1 - 2 - (EDIT_WIDTH + Icons.width(pencil)) / 2,
                     y + (MENU_ROW - pencil.length) / 2,
-                    onEdit ? Theme.ACCENT : Theme.TEXT_MUTED);
+                    onEdit ? Theme.ACCENT : Theme.TEXT_MUTED,
+                    onEdit ? 1f : 0.8f);
             }
         }
     }
@@ -3399,14 +3406,17 @@ public class GuiWorldMap extends ScaledScreen {
     /** The entry's icon, centered in its row and in the menu's icon column; returns where the column ends. */
     private int drawMenuIcon(MenuEntry entry, int x, int y, boolean hovered) {
         int color;
+        float opacity = 1f;
         if (!entry.enabled) {
             color = Theme.TEXT_DISABLED;
+            opacity = 0.35f;
         } else if (entry.danger) {
             color = Theme.DANGER;
         } else if (entry.iconColor != 0) {
             // Its own color: darker while its toggle is off, or in a list of choices while it isn't the one chosen.
             boolean on = entry.checked != null ? entry.checked : !isChoiceMenu(menu) || entry.selected;
             color = Theme.iconShade(entry.iconColor, hovered, false, !on);
+            if (!on && !hovered) opacity = 0.6f;
         } else if (entry.selected || hovered) {
             color = Theme.ACCENT;
         } else {
@@ -3414,7 +3424,7 @@ public class GuiWorldMap extends ScaledScreen {
         }
         int column = iconColumn(menu);
         int iconX = x + (column - Icons.width(entry.icon)) / 2;
-        Icons.draw(entry.icon, iconX, y + (MENU_ROW - entry.icon.length) / 2, color);
+        MapIcons.draw(entry.icon, iconX, y + (MENU_ROW - entry.icon.length) / 2, color, opacity);
         return x + column;
     }
 
@@ -4122,9 +4132,9 @@ public class GuiWorldMap extends ScaledScreen {
                 // A stop square, red while there is something to stop.
                 Theme.fill(sx + 6, y0 + 4, sx + 12, y0 + 10, disabled ? Theme.TEXT_DISABLED : Theme.DANGER);
             } else if (i == LOAD_ALL) {
-                Icons.draw(Icons.SMALL_QUEUE, sx + 5, y0 + 3, ChunkLoadView.LEGEND_SAVED);
+                MapIcons.draw(Icons.SMALL_QUEUE, sx + 5, y0 + 3, ChunkLoadView.LEGEND_SAVED, 1f);
             } else if (i == LOAD_WIPE) {
-                Icons.draw(Icons.SMALL_TRASH, sx + 5, y0 + 3, Theme.DANGER);
+                MapIcons.draw(Icons.SMALL_TRASH, sx + 5, y0 + 3, Theme.DANGER, 1f);
             }
             int color = disabled ? Theme.TEXT_DISABLED
                 : i == LOAD_WIPE ? (over ? Theme.DANGER : Theme.blend(Theme.DANGER, Theme.TEXT_MUTED, 0.35))
